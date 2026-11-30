@@ -1,11 +1,15 @@
 import { src } from '../util/fs';
 import BaseGenerator from '../util/generator';
 import { registerRoute } from '../util/ast';
-import { TestFrameworks } from '../types';
+import { PageAnswers, TestFrameworks } from '../types';
 
-export default class extends BaseGenerator {
+export default class extends BaseGenerator<PageAnswers> {
   protected templateDirectory(): string {
     return 'page';
+  }
+
+  protected initialAnswers(): PageAnswers {
+    return { page: {}, flags: {} };
   }
 
   #testFramework() {
@@ -30,7 +34,7 @@ export default class extends BaseGenerator {
     // prompt() only returns the questions it actually asked, so merge - a run
     // where every flag prompt is skipped would otherwise leave the templates
     // without a flags object at all
-    const answers = await this.prompt([
+    const answers = await this.promptNested<PageAnswers>([
       {
         type: 'input',
         name: 'page.name',

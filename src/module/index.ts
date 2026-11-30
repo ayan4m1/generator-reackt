@@ -3,11 +3,15 @@ import { join } from 'path';
 import { src } from '../util/fs';
 import BaseGenerator from '../util/generator';
 import { addStateSlice, registerReducer, registerSaga } from '../util/ast';
-import { TestFrameworks } from '../types';
+import { ModuleAnswers, TestFrameworks } from '../types';
 
-export default class extends BaseGenerator {
+export default class extends BaseGenerator<ModuleAnswers> {
   protected templateDirectory() {
     return 'module';
+  }
+
+  protected initialAnswers(): ModuleAnswers {
+    return { module: {}, flags: {} };
   }
 
   async prompting() {
@@ -16,7 +20,7 @@ export default class extends BaseGenerator {
     const testFramework = this.config.get('testFramework') as
       string | undefined;
 
-    const answers = await this.prompt([
+    const answers = await this.promptNested<ModuleAnswers>([
       {
         type: 'input',
         name: 'module.name',

@@ -1,10 +1,14 @@
 import { src } from '../util/fs';
 import BaseGenerator from '../util/generator';
-import { TestFrameworks } from '../types';
+import { ComponentAnswers, TestFrameworks } from '../types';
 
-export default class extends BaseGenerator {
+export default class extends BaseGenerator<ComponentAnswers> {
   protected templateDirectory() {
     return 'component';
+  }
+
+  protected initialAnswers(): ComponentAnswers {
+    return { component: { name: '' }, flags: {} };
   }
 
   #testFramework() {
@@ -26,7 +30,7 @@ export default class extends BaseGenerator {
     const addRedux = this.#addRedus();
     const addStorybook = this.#addStorybook();
 
-    const answers = await this.prompt([
+    const answers = await this.promptNested<ComponentAnswers>([
       {
         type: 'input',
         name: 'component.name',

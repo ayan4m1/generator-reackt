@@ -9,10 +9,10 @@ import spdxIdentifiers from 'spdx-license-ids' with { type: 'json' };
 import { src } from '../util/fs';
 import BaseGenerator from '../util/generator';
 import {
-  ModuleAnswers,
   FrameworkChoice,
   StyleFrameworks,
-  TestFrameworks
+  TestFrameworks,
+  AppAnswers
 } from '../types';
 
 spdxIdentifiers.push('SEE LICENSE IN LICENSE');
@@ -195,9 +195,17 @@ const scripts = {
   }
 };
 
-export default class extends BaseGenerator {
+export default class extends BaseGenerator<AppAnswers> {
   protected templateDirectory() {
     return 'app';
+  }
+
+  protected initialAnswers(): AppAnswers {
+    return {
+      package: { name: '', version: '', description: '' },
+      author: { name: '', email: '' },
+      flags: {}
+    };
   }
 
   initializing() {
@@ -230,7 +238,7 @@ export default class extends BaseGenerator {
       this.git.email()
     ]);
 
-    const answers = await this.prompt([
+    const answers = await this.promptNested<AppAnswers>([
       {
         type: 'input',
         name: 'package.name',
@@ -294,8 +302,7 @@ export default class extends BaseGenerator {
         type: 'input',
         name: 'deploy.domain',
         message: 'Hostname to use',
-        when: (answers: Partial<ModuleAnswers>) =>
-          answers?.flags?.addCnamePlugin
+        when: (answers) => answers?.flags?.addCnamePlugin
       },
       {
         type: 'confirm',
