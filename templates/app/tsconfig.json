@@ -17,8 +17,16 @@
     "jsx": "react-jsx"
   },
 <% if (testFramework === 'rtl') { %>
+<% if (flags.addStorybook) { %>
   "include": ["src/", ".storybook/", "jest.setup.ts"]
 <% } else { %>
+  "include": ["src/", "jest.setup.ts"]
+<% } %>
+<% } else { %>
+<% if (flags.addStorybook) { %>
   "include": ["src/", ".storybook/"]
+<% } else { %>
+  "include": ["src/"]
+<% } %>
 <% } %>
 }
